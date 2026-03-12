@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEU - Be There</title>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        a {
+            text-decoration: none;
+            color: #333;
+            cursor: pointer;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .btn-green {
+            background-color: #327a3a;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .btn-green:hover { background-color: #28632e; }
+        .text-center { text-align: center; }
+
+        /* --- LAYOUT CONTAINERS --- */
+        .page-view { display: none; }
+        .page-view.active { display: block; }
+        
+        /* --- AUTH PAGES (Login & Signup) --- */
+        .auth-container {
+            display: flex;
+            height: 100vh;
+            background-color: white;
+        }
+        .auth-left {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .auth-header {
+            background-color: #327a3a;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            margin: -40px -40px 30px -40px;
+        }
+        .auth-form-wrapper {
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .auth-logo {
+            width: 150px;
+            margin-bottom: 30px;
+        }
+        .auth-right {
+            flex: 1;
+            /* Using the background image you provided */
+            background: url('image_2e4f95.jpg') no-repeat center center;
+            background-size: cover;
+        }
+        .divider {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* --- MAIN APP LAYOUT (Home & Profile) --- */
+        .app-navbar {
+            background-color: #327a3a;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-icons span {
+            font-size: 20px;
+            margin-left: 15px;
+            cursor: pointer;
+        }
+        .main-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        /* Left Sidebar */
+        .left-sidebar {
+            width: 250px;
+            flex-shrink: 0;
+        }
+        .nav-logo {
+            width: 120px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .user-info-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .avatar {
+            width: 60px;
+            height: 60px;
+            background-color: #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #666;
+        }
+        .user-id {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Center Content (Feed) */
+        .content-area {
+            flex: 1;
+            max-width: 600px;
+        }
+        .create-post {
+            background: #d9e0e8;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .create-post input {
+            margin-bottom: 0;
+            border-radius: 20px;
+            border: none;
+            padding: 10px 15px;
+        }
+        
+        .post-card {
+            background: #d9e0e8;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .post-header {
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #666;
+        }
+        .post-image-placeholder {
+            background: #f0f2f5;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ccc;
+            font-size: 50px;
+        }
+        .post-actions {
+            padding: 10px 15px;
+            background: #cbd3dc;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .post-actions span { cursor: pointer; }
+
+        /* Right Sidebar (Notifications) */
+        .right-sidebar {
+            width: 300px;
+            background: #cbd3dc;
+            border-radius: 8px;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+        }
+        .right-sidebar.active {
+            display: flex;
+        }
+        .notif-header {
+            padding: 15px;
+            border-bottom: 1px solid #aaa;
+        }
+        .notif-item {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #aaa;
+        }
+        .notif-item .avatar { width: 40px; height: 40px; font-size: 20px; }
+        .notif-lines div {
+            height: 10px;
+            background: #aaa;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            width: 150px;
+        }
+
+        /* --- PROFILE PAGE --- */
+        .profile-layout {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+        .profile-sidebar {
+            width: 250px;
+            background: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .profile-sidebar-card {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .profile-sidebar-card .avatar { margin: 0 auto 10px auto; }
+        .profile-nav-item {
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            background: white;
+            text-align: center;
+        }
+        .profile-nav-item:hover { background: #d1d5db; }
+        
+        .profile-content {
+            flex: 1;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+        }
+        .profile-content h2 { margin-bottom: 20px; }
+        .profile-avatar-large {
+            width: 100px;
+            height: 100px;
+            background: #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-page" class="page-view active">
+        <div class="auth-container">
+            <div class="auth-left">
+                <div class="auth-header">About us</div>
+                <div class="auth-form-wrapper">
+                    <img src="feu-logo.png" alt="FEU Logo" class="auth-logo">
+                    <h2>Sign in</h2>
+                    <p style="margin-bottom: 20px; font-size: 14px;">Don't have an account? <a onclick="navigateTo('signup-page')" style="font-weight:bold;">Sign up</a></p>
+                    
+                    <input type="email" placeholder="School Email Address">
+                    <input type="password" placeholder="Password">
+                    <button class="btn-green" onclick="navigateTo('home-page')">Sign in</button>
+                    
+                    <div class="divider">or continue with</div>
+                    
+                    <button class="btn-green" onclick="navigateTo('home-page')">3rd party/social login button</button>
+                    <button class="btn-green" onclick="navigateTo('home-page')">3rd party/social login button</button>
+                </div>
+            </div>
+            <div class="auth-right"></div>
+        </div>
+    </div>
+
+    <div id="signup-page" class="page-view">
+        <div class="auth-container">
+            <div class="auth-left">
+                <div class="auth-header">About us</div>
+                <div class="auth-form-wrapper">
+                    <img src="feu-logo.png" alt="FEU Logo" class="auth-logo">
+                    <h2 style="margin-bottom: 20px;">Create your account</h2>
+                    
+                    <input type="text" placeholder="School ID Number">
+                    <input type="email" placeholder="School Email Address">
+                    <input type="password" placeholder="Password">
+                    <input type="password" placeholder="Confirm Password">
+                    <button class="btn-green" onclick="navigateTo('home-page')">Sign up</button>
+                    
+                    <div class="divider">or continue with</div>
+                    
+                    <button class="btn-green" onclick="navigateTo('home-page')">3rd party/social login button</button>
+                    <button class="btn-green" onclick="navigateTo('home-page')">3rd party/social login button</button>
+                    
+                    <p class="text-center" style="margin-top: 20px; font-size: 14px;">Already have an account? <a onclick="navigateTo('login-page')" style="font-weight:bold;">Sign in</a></p>
+                </div>
+            </div>
+            <div class="auth-right"></div>
+        </div>
+    </div>
+
+    <div id="app-layout" class="page-view">
+        <div class="app-navbar">
+            <div style="font-weight: bold;">About us</div>
+            <div class="nav-icons">
+                <span onclick="toggleNotifications()">🔔</span>
+                <span onclick="navigateTo('profile-page')">⚙️</span>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="left-sidebar" id="home-sidebar">
+                <img src="feu-logo.png" alt="FEU Logo" class="nav-logo" onclick="navigateTo('home-page')">
+                <div class="user-info-card">
+                    <div class="avatar">👤</div>
+                    <div class="user-id">202913069</div>
+                </div>
+            </div>
+
+            <div id="home-content" class="content-area active-content">
+                <div class="create-post">
+                    <div class="avatar" style="width:40px; height:40px; font-size:20px;">👤</div>
+                    <input type="text" id="post-input" placeholder="What's on your mind">
+                    <button style="background:none; font-size:20px;" onclick="createPost()">🖼️</button>
+                </div>
+
+                <div id="feed-container">
+                    <div class="post-card">
+                        <div class="post-header">
+                            <span>Title of the post</span>
+                            <span>•••</span>
+                        </div>
+                        <div class="post-image-placeholder">🖼️</div>
+                        <div style="padding: 10px; color: #327a3a; font-size: 14px;">❤️ 👍</div>
+                        <div class="post-actions">
+                            <span>Like</span>
+                            <span>Comment</span>
+                            <span>Share</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile-content" class="content-area" style="display:none; max-width: 100%;">
+                <div class="profile-layout">
+                    <div class="profile-sidebar">
+                        <div class="profile-sidebar-card">
+                            <div class="avatar">👤</div>
+                            <div style="font-weight:bold; margin-bottom: 5px;">202913069</div>
+                            <div style="font-size: 12px; color: #666;">jdelacruz@fit.edu.ph</div>
+                        </div>
+                        <div class="profile-nav-item" style="background:#fff; font-weight:bold;">Profile</div>
+                        <div class="profile-nav-item" onclick="navigateTo('login-page')">Log out</div>
+                    </div>
+                    
+                    <div class="profile-content">
+                        <img src="feu-logo.png" alt="FEU Logo" class="nav-logo" onclick="navigateTo('home-page')">
+                        <h2>Profile</h2>
+                        <div class="profile-avatar-large">👤</div>
+                        
+                        <label style="font-size:12px; font-weight:bold; color:#555;">Student Number</label>
+                        <input type="text" value="202913069">
+                        
+                        <label style="font-size:12px; font-weight:bold; color:#555;">School Email Address</label>
+                        <input type="email" value="jdelacruz@fit.edu.ph">
+                        
+                        <label style="font-size:12px; font-weight:bold; color:#555;">Bio</label>
+                        <textarea rows="4"></textarea>
+                        
+                        <button class="btn-green" style="width:auto; padding: 10px 20px;">Save Changes</button>
+                        <br><br>
+                        <a href="#" style="text-decoration: underline; font-size: 14px;">Delete Account</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-sidebar" id="notifications-panel">
+                <div class="notif-header">
+                    <span style="font-weight:bold;">Notifications</span>
+                    <div style="font-size: 12px; margin-top: 5px; cursor: pointer;">
+                        <span style="background:white; padding: 2px 8px; border-radius:10px;">All</span> Unread
+                    </div>
+                </div>
+                <div class="notif-item">
+                    <div class="avatar">👤</div>
+                    <div class="notif-lines"><div></div><div></div></div>
+                </div>
+                <div class="notif-item">
+                    <div class="avatar">👤</div>
+                    <div class="notif-lines"><div></div><div></div></div>
+                </div>
+                <div class="notif-item">
+                    <div class="avatar">👤</div>
+                    <div class="notif-lines"><div></div><div></div></div>
+                </div>
+                <div style="padding: 15px; text-align: center; font-size: 14px; cursor: pointer;">See previous notification</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Function
+        function navigateTo(pageId) {
+            // Hide Auth pages and App layout
+            document.querySelectorAll('.page-view').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            if (pageId === 'login-page' || pageId === 'signup-page') {
+                document.getElementById(pageId).classList.add('active');
+            } else {
+                // Show App Layout
+                document.getElementById('app-layout').classList.add('active');
+                
+                // Toggle between Home feed and Profile view
+                if (pageId === 'home-page') {
+                    document.getElementById('home-content').style.display = 'block';
+                    document.getElementById('home-sidebar').style.display = 'block';
+                    document.getElementById('profile-content').style.display = 'none';
+                    // Reset notifications if leaving profile
+                    document.getElementById('notifications-panel').classList.remove('active');
+                } else if (pageId === 'profile-page') {
+                    document.getElementById('home-content').style.display = 'none';
+                    document.getElementById('home-sidebar').style.display = 'none';
+                    document.getElementById('notifications-panel').classList.remove('active'); // hide notifs in profile
+                    document.getElementById('profile-content').style.display = 'block';
+                }
+            }
+        }
+
+        // Toggle Notifications Panel
+        function toggleNotifications() {
+            // Only allow toggling if we are on the home page
+            if(document.getElementById('home-content').style.display !== 'none') {
+                const panel = document.getElementById('notifications-panel');
+                panel.classList.toggle('active');
+            } else {
+                // Redirect to home page first, then open notifications
+                navigateTo('home-page');
+                document.getElementById('notifications-panel').classList.add('active');
+            }
+        }
+
+        // Create Post Simulation
+        function createPost() {
+            const input = document.getElementById('post-input');
+            const text = input.value.trim();
+            if(text === "") return;
+
+            const feed = document.getElementById('feed-container');
+            const newPost = document.createElement('div');
+            newPost.className = 'post-card';
+            newPost.innerHTML = `
+                <div class="post-header">
+                    <span>${text}</span>
+                    <span>•••</span>
+                </div>
+                <div class="post-image-placeholder">🖼️</div>
+                <div style="padding: 10px; color: #327a3a; font-size: 14px;">❤️ 👍</div>
+                <div class="post-actions">
+                    <span>Like</span>
+                    <span>Comment</span>
+                    <span>Share</span>
+                </div>
+            `;
+            // Insert at the top of the feed
+            feed.insertBefore(newPost, feed.firstChild);
+            input.value = ""; // Clear input
+        }
+
+        // Optional: Listen for 'Enter' key on post input
+        document.getElementById('post-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                createPost();
+            }
+        });
+    </script>
+</body>
+</html>
